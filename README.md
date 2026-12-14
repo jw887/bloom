@@ -1,0 +1,13 @@
+# Bloom 🌸: pregnancy companion
+
+A private, pink, week-by-week pregnancy tracker. Built as a phone web app (PWA) for GitHub Pages.
+
+- **Today**: gestational age (weeks + days), day X of 280, countdown to EDD, baby's size (fruit, with Malaysian comparisons), today's fact, milestones with confetti
+- **Weeks 1–42**: baby development, changes for mum, common symptoms, and a **Clinical** layer (CRL/EFW, embryology, scans and tests due)
+- **Bump diary**: weekly photos with notes, timelapse, shareable milestone cards
+- **Checklist**: antenatal scans, tests and vaccines by week (Malaysia-aware), hospital bag, custom items
+- **Private**: the EDD, photos and ticks are stored only on the phone (localStorage + IndexedDB). Use Settings → Export backup.
+
+Install on iPhone: open the site in Safari → Share → **Add to Home Screen**.
+
+Educational only; not medical advice. Sources are listed in Settings → About.
