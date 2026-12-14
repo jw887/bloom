@@ -14,3 +14,15 @@ A private, pink, week-by-week pregnancy tracker. Built as a phone web app (PWA) 
 Install on iPhone: Safari → Share → **Add to Home Screen**. On Android (Chrome / Samsung Internet): tap **Install** in the app, or menu → **Add to Home screen**.
 
 Educational only; not medical advice. Sources are listed in Settings → About.
+
+## Partner sync (optional)
+
+Both phones share letters, name votes, checklist ticks, the due date and bump photos via a private Google Drive folder ("Bloom Sync"), using a small Google Apps Script backend (`Code.gs`).
+
+1. Go to [script.google.com](https://script.google.com) → **New project** → paste `Code.gs`.
+2. Run `setup()` once, approve the permissions, and copy the **KEY** from the execution log.
+3. **Deploy → New deployment → Web app**. Execute as **Me**, access **Anyone**. Copy the URL ending in `/exec`.
+4. In Bloom → **Settings → Partner sync**, paste the URL and key → **Connect**.
+5. Tap **Send pairing link to other phone**. Open it on the second phone and it connects automatically.
+
+The key lives in the script's properties, not in this repo. Anyone with the pairing link can read the shared data, so keep it private.

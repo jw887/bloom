@@ -103,6 +103,7 @@ function renderWelcome(){
     <input type="text" id="wBaby" placeholder="e.g. Bean">
     <p></p>
     <button class="btn wide" id="wGo">Start 💗</button>
+    <p class="muted small">Partner already set it up? Open the pairing link they sent you instead.</p>
   </div>`;
   $("#wGo").onclick = () => {
     let edd = $("#wEdd").value;
@@ -110,7 +111,8 @@ function renderWelcome(){
     if(!edd && lmp) edd = numToISO(dayNum(lmp) + 280);
     if(!edd){ alertSheet("Please enter a due date or last period date."); return; }
     settings = {edd, name:$("#wName").value.trim(), baby:$("#wBaby").value.trim()};
-    LS.set("settings", settings);
+    settings = Object.assign({partner:"", badge:false}, settings);
+    LS.set("settings", settings); touch("settings");
     LS.set("lastWeek", weekOf(todayNum()));
       };
 }
@@ -272,11 +274,11 @@ function bindTicks(el){
   el.querySelectorAll("[data-tick]").forEach(b => b.onclick = () => {
     const id = b.dataset.tick;
     if(checks[id]) delete checks[id]; else { checks[id] = numToISO(todayNum()); }
-    LS.set("checks", checks); render();
+    LS.set("checks", checks); touch("check:"+id); render();
   });
   el.querySelectorAll("[data-delc]").forEach(b => b.onclick = () => {
     custom = custom.filter(c => c.id !== b.dataset.delc); delete checks[b.dataset.delc];
-    LS.set("custom", custom); LS.set("checks", checks); render();
+    LS.set("custom", custom); LS.set("checks", checks); touch("custom:"+b.dataset.delc); touch("check:"+b.dataset.delc); render();
   });
 }
 let checkSeg = "antenatal";
@@ -314,7 +316,7 @@ function renderChecklist(){
   if(add) add.onclick = () => {
     const title = $("#cTitle").value.trim(); const wk = parseInt($("#cWeek").value, 10);
     if(!title || !(wk >= 1 && wk <= 42)){ alertSheet("Add a title and a week between 1 and 42."); return; }
-    custom.push({id:"c"+Date.now(), title, week:wk}); LS.set("custom", custom); render();
+    const cid = "c"+Date.now(); custom.push({id:cid, title, week:wk}); LS.set("custom", custom); touch("custom:"+cid); render();
   };
 }
 
@@ -348,7 +350,7 @@ function addPhoto(){
     $("#pSave").onclick = async () => {
       const date = $("#pDate").value || numToISO(todayNum());
       const p = {id:"p"+Date.now(), date, week: weekOf(dayNum(date)), note: $("#pNote").value.trim(), blob};
-      await DB.put(p); closeSheet(); go("diary");
+      await DB.put(p); touch("photo:"+p.id); closeSheet(); go("diary");
     };
   };
   inp.click();
@@ -379,7 +381,7 @@ function viewPhoto(p){
     <p></p><div class="row"><button class="btn" id="vCard">Share milestone card</button></div>
     <p></p><div class="row"><button class="btn sec" id="vClose">Close</button><button class="btn danger" id="vDel">Delete</button></div></div>`);
   $("#vClose").onclick = closeSheet;
-  $("#vDel").onclick = async () => { if(confirmInline("vDel")){ await DB.del(p.id); closeSheet(); go("diary"); } };
+  $("#vDel").onclick = async () => { if(confirmInline("vDel")){ await DB.del(p.id); touch("photo:"+p.id); closeSheet(); go("diary"); } };
   $("#vCard").onclick = () => shareCard(p, d);
 }
 // two-tap delete instead of a blocking browser dialog
@@ -457,7 +459,7 @@ function bindLetters(){
 const PROMPTS = ["How we found out about you…","What I'm craving this week…","What I imagine you'll be like…","Your big sibling said…","The first time I felt you move…","What I hope for you…","Today at the scan…"];
 function editLetter(l){
   const isNew = !l;
-  l = l || {id:"l"+Date.now(), date:numToISO(todayNum()), from:mumName(), text:""};
+  l = l || {id:"l"+Date.now(), date:numToISO(todayNum()), from: (typeof syncCfg !== "undefined" && syncCfg.role === "partner") ? dadName() : mumName(), text:""};
   const prompt = PROMPTS[todayNum() % PROMPTS.length];
   openSheet(`<h2>${isNew ? "New letter" : "Edit letter"}</h2>
     <label>From</label><select id="lFrom">${[mumName(), dadName(), "Big sibling", "Both of us"].map(n => `<option ${n===l.from?"selected":""}>${esc(n)}</option>`).join("")}</select>
@@ -471,10 +473,10 @@ function editLetter(l){
     const date = $("#lDate").value || numToISO(todayNum());
     Object.assign(l, {text, date, from: $("#lFrom").value, week: weekOf(dayNum(date))});
     if(isNew) letters.push(l);
-    LS.set("letters", letters); closeSheet(); render();
+    LS.set("letters", letters); touch("letter:"+l.id); closeSheet(); render();
   };
   const del = $("#lDel");
-  if(del) del.onclick = () => { if(!confirmInline("lDel")) return; letters = letters.filter(x => x.id !== l.id); LS.set("letters", letters); closeSheet(); render(); };
+  if(del) del.onclick = () => { if(!confirmInline("lDel")) return; letters = letters.filter(x => x.id !== l.id); LS.set("letters", letters); touch("letter:"+l.id); closeSheet(); render(); };
 }
 
 async function keepsake(){
@@ -526,15 +528,16 @@ function bindNames(){
   $("#nAdd").onclick = () => {
     const name = $("#nName").value.trim(); if(!name) return;
     if(names.some(n => n.name.toLowerCase() === name.toLowerCase())){ alertSheet(`${name} is already on the list.`); return; }
-    names.push({id:"n"+Date.now(), name, meaning:$("#nMean").value.trim(), sex:$("#nSex").value, mum:0, dad:0});
-    LS.set("names", names); render();
+    const nid = "n"+Date.now();
+    names.push({id:nid, name, meaning:$("#nMean").value.trim(), sex:$("#nSex").value, mum:0, dad:0});
+    LS.set("names", names); touch("name:"+nid); render();
   };
   view.querySelectorAll("[data-vote]").forEach(b => b.onclick = () => {
     const n = names.find(x => x.id === b.dataset.vote), w = b.dataset.who;
     n[w] = n[w] === 0 ? 1 : n[w] === 1 ? -1 : 0;
-    LS.set("names", names); render();
+    LS.set("names", names); touch("vote:"+n.id+":"+w); render();
   });
-  view.querySelectorAll("[data-ndel]").forEach(b => b.onclick = () => { names = names.filter(n => n.id !== b.dataset.ndel); LS.set("names", names); render(); });
+  view.querySelectorAll("[data-ndel]").forEach(b => b.onclick = () => { names = names.filter(n => n.id !== b.dataset.ndel); LS.set("names", names); touch("name:"+b.dataset.ndel); render(); });
   const sh = $("#nShare");
   if(sh) sh.onclick = async () => {
     const mark = v => v===1 ? "❤️" : v===-1 ? "✖️" : "·";
@@ -585,6 +588,8 @@ function openSettings(){
     <label>Baby's nickname</label><input type="text" id="sBaby" value="${esc(settings.baby)}">
     <label>Partner's name (for letters & name votes)</label><input type="text" id="sPartner" value="${esc(settings.partner)}" placeholder="e.g. Daryl">
     <p></p><button class="btn wide" id="sSave">Save</button>
+    <h3>Partner sync</h3>
+    <button class="btn sec wide" id="sSync">💞 ${syncOn() ? (syncCfg.err ? "Sync problem: tap to fix" : "Synced " + ago(syncCfg.last)) : "Set up partner sync"}</button>
     <h3>Reminders</h3>
     ${"setAppBadge" in navigator ? "" : "<!--"}<div class="toggle"><div><b>Week number on app icon</b><div class="muted small">Shows the current week as the icon badge. iPhone asks to allow notifications for this.</div></div>
       <button class="btn ${settings.badge?"":"sec"}" id="sBadge" style="flex:none">${settings.badge?"On":"Off"}</button></div>${"setAppBadge" in navigator ? "" : "-->"}
@@ -599,10 +604,11 @@ function openSettings(){
     <p></p><div class="row"><button class="btn sec" id="sClose">Close</button><button class="btn danger" id="sReset">Erase all</button></div>`);
   $("#sSave").onclick = () => {
     settings = Object.assign(settings, {edd: $("#sEdd").value || settings.edd, name: $("#sName").value.trim(), baby: $("#sBaby").value.trim(), partner: $("#sPartner").value.trim()});
-    LS.set("settings", settings); closeSheet(); render();
+    LS.set("settings", settings); touch("settings"); closeSheet(); render();
   };
   $("#sClose").onclick = closeSheet;
   $("#sIcs").onclick = exportICS;
+  $("#sSync").onclick = openSync;
   if($("#sBadge")) $("#sBadge").onclick = async () => {
     if(!settings.badge){
       try{ if("Notification" in window && Notification.permission !== "granted") await Notification.requestPermission(); }catch(e){}
@@ -615,8 +621,8 @@ function openSettings(){
   $("#sImp").onclick = () => { const i = $("#importInput"); i.value = ""; i.onchange = () => importBackup(i.files[0]); i.click(); };
   $("#sReset").onclick = async () => {
     if(!confirmInline("sReset")) return;
-    ["settings","checks","custom","lastWeek","letters","names"].forEach(k => localStorage.removeItem("bloom."+k));
-    await DB.clear(); settings = {edd:"",name:"",baby:"",partner:"",badge:false}; checks = {}; custom = []; letters = []; names = []; closeSheet(); render();
+    ["settings","checks","custom","lastWeek","letters","names","meta","sync"].forEach(k => localStorage.removeItem("bloom."+k));
+    await DB.clear(); settings = {edd:"",name:"",baby:"",partner:"",badge:false}; checks = {}; custom = []; letters = []; names = []; meta = {}; syncCfg = {url:"", key:"", role:"mum", last:0, err:""}; closeSheet(); render();
   };
 }
 
@@ -640,7 +646,7 @@ async function importBackup(f){
     letters = j.letters || []; names = j.names || [];
     LS.set("settings", settings); LS.set("checks", checks); LS.set("custom", custom); LS.set("letters", letters); LS.set("names", names);
     for(const p of (j.photos||[])){ const blob = await (await fetch(p.data)).blob(); await DB.put({id:p.id, date:p.date, week:p.week, note:p.note, blob}); }
-    closeSheet(); render(); alertSheet("Backup restored 💗");
+    touchAll(); closeSheet(); render(); alertSheet("Backup restored 💗");
   }catch(e){ alertSheet("That file couldn't be read as a Bloom backup."); }
 }
 function download(blob, name){
@@ -683,7 +689,7 @@ if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch
   const q = new URLSearchParams(location.search), t = q.get("tab");
   if(["today","weeks","diary","us","checklist"].includes(t)) tab = t;
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
-  history.replaceState({tab}, "", t ? "?tab="+tab : location.pathname);
+  history.replaceState({tab}, "", (t ? "?tab="+tab : location.pathname) + location.hash);
   render();
   if(q.get("add") && settings.edd) setTimeout(() => addPhoto(), 300);
 })();
