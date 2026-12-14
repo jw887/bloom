@@ -106,7 +106,7 @@ function ago(ms){
 
 function pairLink(){
   const code = btoa(unescape(encodeURIComponent(JSON.stringify({url:syncCfg.url, key:syncCfg.key}))));
-  return location.origin + location.pathname + "#pair=" + code;
+  return location.origin + location.pathname + "#pair=" + code + "&as=" + (syncCfg.role === "mum" ? "partner" : "mum");
 }
 
 function openSync(){
@@ -147,13 +147,13 @@ function openSync(){
 
 // pairing link: #pair=<base64 {url,key}>
 (async () => {
-  const m = location.hash.match(/^#pair=(.+)$/);
+  const m = location.hash.match(/^#pair=([^&]+)(?:&as=(mum|partner))?$/);
   if(!m) return;
   history.replaceState(history.state, "", location.pathname + location.search);
   try{
     const c = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
     const first = !syncOn();
-    syncCfg = Object.assign(syncCfg, {url:c.url, key:c.key, role: settings.edd ? syncCfg.role : "partner"});
+    syncCfg = Object.assign(syncCfg, {url:c.url, key:c.key, role: m[2] || (settings.edd ? syncCfg.role : "partner")});
     LS.set("sync", syncCfg);
     if(first && settings.edd) touchAll();
     await syncNow();
