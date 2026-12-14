@@ -753,8 +753,11 @@ if("serviceWorker" in navigator){
     document.addEventListener("visibilitychange", () => { if(!document.hidden) r.update().catch(()=>{}); });
   }).catch(()=>{});
   // when a new version takes over, reload once so the new screens appear
-  let reloaded = false;
-  navigator.serviceWorker.addEventListener("controllerchange", () => { if(reloaded) return; reloaded = true; location.reload(); });
+  let reloaded = false; const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if(reloaded || !hadController || !$("#sheet").classList.contains("hidden")) return;   // not on first install, not mid-form
+    reloaded = true; location.reload();
+  });
 }
 // deep links from home-screen shortcuts, e.g. ?tab=diary&add=1
 (() => {
