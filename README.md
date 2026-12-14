@@ -6,8 +6,11 @@ A private, pink, week-by-week pregnancy tracker. Built as a phone web app (PWA) 
 - **Weeks 1–42**: baby development, changes for mum, common symptoms, and a **Clinical** layer (CRL/EFW, embryology, scans and tests due)
 - **Bump diary**: weekly photos with notes, timelapse, shareable milestone cards
 - **Checklist**: antenatal scans, tests and vaccines by week (Malaysia-aware), hospital bag, custom items
+- **Us**: letters to baby (printable keepsake book with the bump photos) and a baby-name shortlist you both vote on
+- **Reminders**: weekly "new week" events for the phone calendar; week number on the app icon (iPhone)
+- **Android**: install button, back-gesture support, long-press icon shortcuts (Galaxy S23 tested)
 - **Private**: the EDD, photos and ticks are stored only on the phone (localStorage + IndexedDB). Use Settings → Export backup.
 
-Install on iPhone: open the site in Safari → Share → **Add to Home Screen**.
+Install on iPhone: Safari → Share → **Add to Home Screen**. On Android (Chrome / Samsung Internet): tap **Install** in the app, or menu → **Add to Home screen**.
 
 Educational only; not medical advice. Sources are listed in Settings → About.

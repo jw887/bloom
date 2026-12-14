@@ -1,4 +1,4 @@
-:root{
+:root{color-scheme:light only;
   --pink:#f27aa0; --pink-d:#d94f7d; --pink-l:#fde4ec; --pink-xl:#fff4f7;
   --rose:#f7c6d6; --ink:#3b2430; --muted:#8c6f7c; --card:#ffffff; --line:#f5d5e0;
   --ok:#5cb88a; --shadow:0 6px 20px rgba(217,79,125,.12);
@@ -122,3 +122,36 @@ label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
 .welcome{text-align:center;padding-top:20px}
 .welcome .logo{font-size:64px}
 a{color:var(--pink-d)}
+
+/* Letters & names */
+.letter{border-bottom:1px solid var(--line);padding:12px 0}
+.letter:last-child{border-bottom:0}
+.letter .who{font-size:12px;font-weight:800;color:var(--pink-d);text-transform:uppercase;letter-spacing:.4px}
+.letter .body{white-space:pre-wrap;margin-top:4px}
+.name{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.name:last-child{border-bottom:0}
+.name .n{flex:1;font-weight:800;font-size:17px}
+.name .n small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
+.vote{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:4px 8px;font-size:12px;font-weight:700;color:var(--muted);min-width:58px}
+.vote.yes{background:var(--pink);border-color:var(--pink);color:#fff}
+.vote.no{background:#eee;color:#999;text-decoration:line-through}
+.both{background:linear-gradient(135deg,#fff1f5,#ffe0ea);border-radius:14px;padding:0 10px;margin:4px -10px}
+select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;background:#fff;color:var(--ink)}
+.toggle{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0}
+
+/* Keepsake print */
+#print{display:none}
+body.printing #app,body.printing #sheet{display:none!important}
+body.printing #print{display:block;padding:20px;font-family:Georgia,serif;color:#3b2430;background:#fff}
+#print h1{text-align:center;color:#d94f7d;font-size:30px;margin:10px 0 4px}
+#print .sub{text-align:center;color:#8c6f7c;margin-bottom:24px}
+#print .wk{page-break-inside:avoid;border-top:2px solid #f7c6d6;padding:14px 0}
+#print .wk h2{color:#d94f7d;font-size:18px;margin:0 0 8px}
+#print img{max-width:60%;border-radius:10px;display:block;margin:8px 0}
+#print .bar{position:sticky;top:0;display:flex;gap:8px;justify-content:center;padding:8px;background:#fff}
+@media print{#print .bar{display:none} body{background:#fff}}
+
+.install{display:flex;align-items:center;gap:12px}
+.install .btn{flex:none}
+button{touch-action:manipulation}
+input,select,textarea{font-size:16px}

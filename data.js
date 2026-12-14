@@ -72,7 +72,7 @@ const WEEKS = [
    symptoms:["Nausea easing for some","Headaches","Metallic taste","Heightened smell"],
    clinical:["First-trimester combined screening window: 11+0 to 13+6 weeks (CRL 45–84 mm), NT + PAPP-A + free β-hCG.", "Fetal urine production ≈ 9–12 weeks."],
    tip:"Booking bloods: Hb/FBC, blood group & Rh, syphilis, HIV, hepatitis B."},
-  {w:12, fruit:"Lime", local:"a small plum", emoji:"🍋‍🟩", len:"~5.4 cm", wt:"~14 g",
+  {w:12, fruit:"Lime", local:"a small plum", emoji:"🍋", len:"~5.4 cm", wt:"~14 g",
    baby:["Reflexes appear: fingers curl, toes flex, and the mouth makes sucking movements.", "The intestines move back into the abdomen.", "The palate has fused."],
    mum:["The uterus rises above the pubic bone and can be felt through the abdomen.", "Nausea often starts to settle."],
    symptoms:["Less nausea (hopefully!)","Increased appetite","Skin changes","Mild aches"],
