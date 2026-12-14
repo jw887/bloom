@@ -10,6 +10,8 @@ let settings = Object.assign({edd:"", name:"", baby:"", partner:"", badge:false}
 let checks   = LS.get("checks", {});      // id -> ISO date done
 let custom   = LS.get("custom", []);      // [{id,title,week}]
 let letters  = LS.get("letters", []);     // [{id,date,week,from,text}]
+let favs     = LS.get("favs", {});       // factId -> true
+let seen     = LS.get("seen", {});       // factId -> true (local)
 let names    = LS.get("names", []);       // [{id,name,meaning,sex,mum,dad}] votes: 1 love, -1 no, 0 none
 
 const DB = (() => {
@@ -83,7 +85,7 @@ function header(){
 function render(){
   header();
   if(!settings.edd){ return renderWelcome(); }
-  ({today:renderToday, weeks:renderWeeks, diary:renderDiary, us:renderUs, checklist:renderChecklist})[tab]();
+  ({today:renderToday, weeks:renderWeeks, diary:renderDiary, facts:renderFacts, us:renderUs, checklist:renderChecklist})[tab]();
   updateBadge();
 }
 
@@ -117,7 +119,8 @@ function renderWelcome(){
     settings = Object.assign({partner:"", badge:false}, settings);
     LS.set("settings", settings); touch("settings");
     LS.set("lastWeek", weekOf(todayNum()));
-      };
+    render();
+  };
 }
 
 // ---------- today ----------
@@ -184,13 +187,15 @@ function renderToday(){
       </div>
     </div>
     ${sizeCard(d, `${babyName} this week`)}
-    <div class="card"><h2>✨ Today's fact</h2><div class="fact">${esc(fact)}</div></div>
+    <div class="card"><h2>✨ This week's highlight</h2><div class="fact">${esc(fact)}</div></div>
     ${detailCard(d)}
+    <div class="card" id="dykTeaser" style="cursor:pointer"><h2>💡 Did you know?</h2><div class="fact">${esc(dailyFact()[2])}</div><p class="muted small">Tap for more facts →</p></div>
     ${installEvt ? `<div class="card install"><div style="flex:1"><b>📲 Install Bloom</b><div class="muted small">Add it to your home screen so it opens like an app, even offline.</div></div><button class="btn" id="inst">Install</button></div>` : ""}
     <div id="dueNow"></div>
     <div id="lastPhoto"></div>
   `;
   bindSeg();
+  $("#dykTeaser").onclick = () => go("facts");
   const ib = $("#inst"); if(ib) ib.onclick = async () => { installEvt.prompt(); try{ await installEvt.userChoice; }catch(e){} installEvt = null; render(); };
 
   // due-now checklist items
@@ -427,6 +432,63 @@ function slideshow(ps){
 }
 
 
+
+// ---------- facts ----------
+// Same fact on both phones each day; cycles through all facts before repeating.
+function dailyFact(n){
+  const day = n == null ? todayNum() : n;
+  // deterministic shuffle so consecutive days hop between categories
+  const order = FACTS.map((f,i) => [((i*7919) % 104729) ^ 0x5bd1, i]).sort((a,b) => a[0]-b[0]).map(x => x[1]);
+  return FACTS[order[((day % FACTS.length) + FACTS.length) % FACTS.length]];
+}
+let factCat = "all", bonus = null, factView = "today";
+function markSeen(f){ if(!seen[f[0]]){ seen[f[0]] = true; LS.set("seen", seen); } }
+function toggleFav(id){ if(favs[id]) delete favs[id]; else favs[id] = true; LS.set("favs", favs); if(typeof touch === "function") touch("fav:"+id); render(); }
+function factCard(f, label){
+  markSeen(f);
+  return `<div class="dyk"><div class="lbl">${label}</div>
+    <button class="heart" data-fav="${f[0]}" aria-label="Save">${favs[f[0]] ? "❤️" : "🤍"}</button>
+    <div class="txt">${esc(f[2])}</div>
+    <div class="row" style="align-items:center"><span class="chip" style="flex:none">${FACT_CATS[f[1]]}</span><span class="src" style="flex:1">Source: ${esc(f[3])}</span></div></div>`;
+}
+function renderFacts(){
+  const f = dailyFact(), nSeen = Object.keys(seen).length + (seen[f[0]] ? 0 : 1);
+  let html = `<div class="seg">
+    <button data-fv="today" class="${factView==="today"?"on":""}">Today</button>
+    <button data-fv="saved" class="${factView==="saved"?"on":""}">❤️ Saved (${Object.keys(favs).length})</button>
+    <button data-fv="all" class="${factView==="all"?"on":""}">All</button></div>`;
+  if(factView === "today"){
+    html += factCard(f, `💡 Did you know? · ${fmt(todayNum(), {weekday:"short"})}`);
+    html += `<div class="row"><button class="btn sec" id="fShare">Share</button><button class="btn" id="fMore">🎲 Another one</button></div>`;
+    if(bonus) html += factCard(bonus, "🎲 Bonus fact");
+    html += `<p class="muted small" style="text-align:center">You've discovered ${Math.min(nSeen, FACTS.length)} of ${FACTS.length} facts. A new one unlocks every day 🌸</p>`;
+  } else {
+    const list = FACTS.filter(x => (factView === "saved" ? favs[x[0]] : true) && (factCat === "all" || x[1] === factCat));
+    html += `<div class="catchips"><button data-fc="all" class="${factCat==="all"?"on":""}">All</button>${Object.entries(FACT_CATS).map(([k,v]) => `<button data-fc="${k}" class="${factCat===k?"on":""}">${v}</button>`).join("")}</div>`;
+    html += `<div class="card">${list.length ? list.map(x => {
+        const hidden = factView === "all" && !seen[x[0]];
+        return `<div class="factrow ${hidden?"unseen":""}"><div class="f">${hidden ? "🔒 Not discovered yet. Keep checking daily or tap 🎲!" : esc(x[2]) + `<small>${FACT_CATS[x[1]]} · ${esc(x[3])}</small>`}</div>
+          ${hidden ? "" : `<button data-fav="${x[0]}">${favs[x[0]] ? "❤️" : "🤍"}</button>`}</div>`; }).join("")
+      : `<div class="empty"><div class="e">${factView==="saved"?"🤍":"🔍"}</div>${factView==="saved" ? "Tap 🤍 on a fact to save it here." : "Nothing here yet."}</div>`}</div>`;
+  }
+  view.innerHTML = html;
+  view.querySelectorAll("[data-fv]").forEach(b => b.onclick = () => { factView = b.dataset.fv; render(); });
+  view.querySelectorAll("[data-fc]").forEach(b => b.onclick = () => { factCat = b.dataset.fc; render(); });
+  view.querySelectorAll("[data-fav]").forEach(b => b.onclick = () => toggleFav(b.dataset.fav));
+  const more = $("#fMore");
+  if(more) more.onclick = () => {
+    const unseen = FACTS.filter(x => !seen[x[0]] && x[0] !== f[0]);
+    const pool = unseen.length ? unseen : FACTS.filter(x => x[0] !== f[0]);
+    bonus = pool[Math.floor(Math.random() * pool.length)]; render();
+  };
+  const sh = $("#fShare");
+  if(sh) sh.onclick = async () => {
+    const text = `💡 Did you know?\n${f[2]}\n(Source: ${f[3]})\n— from Bloom 🌸`;
+    if(navigator.share){ try{ await navigator.share({text}); }catch(e){} return; }
+    try{ await navigator.clipboard.writeText(text); alertSheet("Copied!"); }catch(e){ alertSheet(text); }
+  };
+}
+
 // ---------- Us: letters to baby + name shortlist ----------
 let usSeg = "letters";
 const mumName = () => settings.name || "Mum";
@@ -624,8 +686,8 @@ function openSettings(){
   $("#sImp").onclick = () => { const i = $("#importInput"); i.value = ""; i.onchange = () => importBackup(i.files[0]); i.click(); };
   $("#sReset").onclick = async () => {
     if(!confirmInline("sReset")) return;
-    ["settings","checks","custom","lastWeek","letters","names","meta","sync"].forEach(k => localStorage.removeItem("bloom."+k));
-    await DB.clear(); settings = {edd:"",name:"",baby:"",partner:"",badge:false}; checks = {}; custom = []; letters = []; names = []; meta = {}; syncCfg = {url:"", key:"", role:"mum", last:0, err:""}; closeSheet(); render();
+    ["settings","checks","custom","lastWeek","letters","names","meta","sync","favs","seen"].forEach(k => localStorage.removeItem("bloom."+k));
+    await DB.clear(); settings = {edd:"",name:"",baby:"",partner:"",badge:false}; checks = {}; custom = []; letters = []; names = []; favs = {}; seen = {}; meta = {}; syncCfg = {url:"", key:"", role:"mum", last:0, err:""}; closeSheet(); render();
   };
 }
 
@@ -633,7 +695,7 @@ function blobToDataURL(b){ return new Promise(r => { const f = new FileReader();
 async function exportBackup(){
   const ps = await DB.all();
   const photos = await Promise.all(ps.map(async p => ({id:p.id, date:p.date, week:p.week, note:p.note, data: await blobToDataURL(p.blob)})));
-  const json = JSON.stringify({app:"bloom", v:2, settings, checks, custom, letters, names, photos});
+  const json = JSON.stringify({app:"bloom", v:3, settings, checks, custom, letters, names, favs, photos});
   const blob = new Blob([json], {type:"application/json"});
   const name = `bloom-backup-${numToISO(todayNum())}.json`;
   const file = new File([blob], name, {type:"application/json"});
@@ -646,7 +708,7 @@ async function importBackup(f){
     const j = JSON.parse(await f.text());
     if(j.app !== "bloom") throw new Error("Not a Bloom backup");
     settings = Object.assign({edd:"",name:"",baby:"",partner:"",badge:false}, j.settings); checks = j.checks || {}; custom = j.custom || [];
-    letters = j.letters || []; names = j.names || [];
+    letters = j.letters || []; names = j.names || []; favs = j.favs || {}; LS.set("favs", favs);
     LS.set("settings", settings); LS.set("checks", checks); LS.set("custom", custom); LS.set("letters", letters); LS.set("names", names);
     for(const p of (j.photos||[])){ const blob = await (await fetch(p.data)).blob(); await DB.put({id:p.id, date:p.date, week:p.week, note:p.note, blob}); }
     touchAll(); closeSheet(); render(); alertSheet("Backup restored 💗");
@@ -690,7 +752,7 @@ if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch
 // deep links from home-screen shortcuts, e.g. ?tab=diary&add=1
 (() => {
   const q = new URLSearchParams(location.search), t = q.get("tab");
-  if(["today","weeks","diary","us","checklist"].includes(t)) tab = t;
+  if(["today","weeks","diary","facts","us","checklist"].includes(t)) tab = t;
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
   history.replaceState({tab}, "", (t ? "?tab="+tab : location.pathname) + location.hash);
   render();

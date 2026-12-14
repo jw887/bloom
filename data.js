@@ -209,7 +209,7 @@ const WEEKS = [
    mum:["You may feel heavy and need to pee a lot."],
    symptoms:["Frequent urination","Fatigue","Blurred vision (mild)","Swelling"],
    clinical:["Late preterm: 34+0–36+6.", "Visual disturbance with headache warrants BP check (pre-eclampsia)."],
-   tip:"Finalise cord blood banking decision and kit, if you're doing it."},
+   tip:"Talk through labour pain-relief options and add them to the birth plan."},
   {w:35, fruit:"Pomelo", local:"a limau bali", emoji:"🍊", len:"~46.2 cm", wt:"~2.4 kg",
    baby:["The kidneys are fully developed, and the liver can process some waste.", "Baby gains about 200 g a week."],
    mum:["Baby may 'drop' lower (lightening), easing breathing but adding pelvic pressure. In second pregnancies this often happens later."],
@@ -275,7 +275,6 @@ const ANTENATAL = [
   ["antid","Anti-D (if RhD negative)",28,28,"Only if RhD negative.",true],
   ["tdap","Tdap vaccine",28,32,"Free at KKM clinics 28–32 weeks (OGSM: 16–36 weeks).",false],
   ["rsv","Ask about RSV vaccine",28,36,"Ask your obstetrician about availability and timing.",true],
-  ["cord","Cord blood banking decision",24,34,"Sign up and get the collection kit in time.",true],
   ["growth","Growth scan",30,36,"If indicated or routine in your unit.",true],
   ["birthplan","Birth plan / hospital tour",30,34,"Feeding plan, pain relief, who's with you.",false],
   ["leave","Maternity leave paperwork",28,34,"HR forms and handover.",false],
@@ -290,7 +289,7 @@ const BAG = {
   "Mum": ["IC / MyKad + antenatal card (buku pink)","Loose nightwear / button-front tops","Nursing bras ×2","Maternity pads","Disposable / big comfy underwear","Toiletries + lip balm","Phone charger (long cable)","Slippers","Snacks & drinks","Hair ties","Nipple cream","Going-home outfit","Stokin & warm socks (berpantang)"],
   "Baby": ["Baby clothes / onesies ×4","Mittens, socks, hat","Bedung / swaddle ×2","Newborn diapers","Wet wipes / cotton wool","Going-home outfit","Car seat (installed!)"],
   "Partner": ["Change of clothes","Snacks","Phone charger / power bank","Pillow","Cash / cards for parking"],
-  "Documents": ["IC (both parents)","Antenatal card","Insurance / GL letter","Marriage certificate (birth registration)","Cord blood kit (if banking)"]
+  "Documents": ["IC (both parents)","Antenatal card","Insurance / GL letter","Marriage certificate (birth registration)"]
 };
 
 const MILESTONES = {

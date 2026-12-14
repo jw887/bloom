@@ -13,6 +13,7 @@ function touchAll(){
   Object.keys(checks).forEach(id => touch("check:"+id));
   custom.forEach(c => touch("custom:"+c.id));
   letters.forEach(l => touch("letter:"+l.id));
+  Object.keys(favs).forEach(id => touch("fav:"+id));
   names.forEach(n => { touch("name:"+n.id); touch("vote:"+n.id+":mum"); touch("vote:"+n.id+":dad"); });
   DB.all().then(ps => ps.forEach(p => touch("photo:"+p.id))).catch(()=>{});
 }
@@ -28,6 +29,7 @@ function getVal(key, photos){
     case "letter": return letters.find(l => l.id === id) || null;
     case "name":   { const n = names.find(x => x.id === id); return n ? {id:n.id, name:n.name, meaning:n.meaning, sex:n.sex} : null; }
     case "vote":   { const n = names.find(x => x.id === id); return n ? (n[who] || 0) : null; }
+    case "fav":    return favs[id] ? true : null;
     case "photo":  { const p = photos[id]; return p ? {id:p.id, date:p.date, week:p.week, note:p.note} : null; }
   }
   return null;
@@ -46,6 +48,7 @@ async function setVal(key, v, photos, wants){
     LS.set("names", names);
   }
   else if(kind === "vote"){ const n = names.find(x => x.id === id); if(n){ n[who] = v || 0; LS.set("names", names); } }
+  else if(kind === "fav"){ if(v) favs[id] = true; else delete favs[id]; LS.set("favs", favs); }
   else if(kind === "photo"){
     if(!v){ if(photos[id]) await DB.del(id); }
     else if(!photos[id]) wants.push(v);
