@@ -70,7 +70,8 @@ function go(t, fromPop){
 }
 
 function header(){
-  const name = settings.name ? settings.name : "Mama";
+  const isPartner = typeof syncCfg !== "undefined" && syncCfg.role === "partner";
+  const name = isPartner ? (settings.partner || "Papa") : (settings.name || "Mama");
   const hr = new Date().getHours();
   const greet = hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening";
   $("#hello").textContent = `${greet}, ${name} 💗`;
