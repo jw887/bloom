@@ -9,7 +9,7 @@ let syncTimer = null, syncing = false;
 
 function touch(key){ meta[key] = Date.now(); LS.set("meta", meta); scheduleSync(); }
 function touchAll(){
-  touch("settings");
+  if(settings.edd) touch("settings");
   Object.keys(checks).forEach(id => touch("check:"+id));
   custom.forEach(c => touch("custom:"+c.id));
   letters.forEach(l => touch("letter:"+l.id));
@@ -35,7 +35,7 @@ function getVal(key, photos){
 
 async function setVal(key, v, photos, wants){
   const [kind, id, who] = key.split(":");
-  if(kind === "settings" && v){ settings = Object.assign(settings, v); LS.set("settings", settings); }
+  if(kind === "settings" && v){ if(!v.edd && settings.edd){ setTimeout(() => touch("settings"), 0); return; } settings = Object.assign(settings, v); LS.set("settings", settings); }
   else if(kind === "check"){ const cid = key.slice(6); if(v) checks[cid] = v; else delete checks[cid]; LS.set("checks", checks); }
   else if(kind === "custom"){ custom = custom.filter(c => c.id !== id); if(v) custom.push(v); LS.set("custom", custom); }
   else if(kind === "letter"){ letters = letters.filter(l => l.id !== id); if(v) letters.push(v); LS.set("letters", letters); }
@@ -66,7 +66,7 @@ async function syncNow(){
   try{
     const photos = {}; (await DB.all()).forEach(p => photos[p.id] = p);
     const records = {};
-    Object.keys(meta).forEach(k => records[k] = {u: meta[k], v: getVal(k, photos)});
+    Object.keys(meta).forEach(k => { if(k === "settings" && !settings.edd) return; records[k] = {u: meta[k], v: getVal(k, photos)}; });
     const res = await post({action:"sync", records});
 
     let changed = false; const wants = [];
@@ -115,7 +115,9 @@ function openSync(){
     <p class="muted small">Both phones share letters, name votes, checklist ticks, the due date and bump photos through a private folder ("Bloom Sync") in Google Drive.</p>
     ${on ? `<div class="tip">${syncCfg.err ? "⚠️ Last sync failed: " + esc(syncCfg.err) : "✅ Synced " + ago(syncCfg.last)}</div>` : ""}
     <label>This phone belongs to</label>
-    <select id="yRole"><option value="mum" ${syncCfg.role==="mum"?"selected":""}>${esc(mumName())}</option><option value="partner" ${syncCfg.role==="partner"?"selected":""}>${esc(dadName())}</option></select>
+    <select id="yRole"><option value="mum" ${syncCfg.role==="mum"?"selected":""}>Mum${settings.name?" ("+esc(settings.name)+")":""}</option><option value="partner" ${syncCfg.role==="partner"?"selected":""}>Dad${settings.partner?" ("+esc(settings.partner)+")":""}</option></select>
+    ${on ? "" : `<label>Easiest: paste the pairing link</label><input type="text" id="yLink" placeholder="https://jw887.github.io/bloom/#pair=…">
+    <p class="muted small">On iPhone, the home-screen app can't open links, so copy the pairing link and paste it here. Or fill in the URL and key below.</p>`}
     <label>Sync URL (Apps Script web app)</label><input type="text" id="yUrl" value="${esc(syncCfg.url)}" placeholder="https://script.google.com/macros/s/…/exec">
     <label>Sync key</label><input type="text" id="yKey" value="${esc(syncCfg.key)}" placeholder="from setup() log">
     <p></p><button class="btn wide" id="ySave">${on ? "Save & sync now" : "Connect"}</button>
@@ -126,7 +128,13 @@ function openSync(){
     <p></p><button class="btn sec wide" id="yClose">Close</button>`);
   $("#yClose").onclick = closeSheet;
   $("#ySave").onclick = async () => {
-    const url = $("#yUrl").value.trim(), key = $("#yKey").value.trim();
+    let url = $("#yUrl").value.trim(), key = $("#yKey").value.trim();
+    const lk = $("#yLink") && $("#yLink").value.trim();
+    if(lk){
+      const mm = lk.match(/#pair=([^&\s]+)(?:&as=(mum|partner))?/);
+      try{ const c = JSON.parse(decodeURIComponent(escape(atob(mm[1])))); url = c.url; key = c.key; if(mm[2]) $("#yRole").value = mm[2]; }
+      catch(e){ alertSheet("That doesn't look like a Bloom pairing link."); return; }
+    }
     if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(url) || !key){ alertSheet("Paste the Apps Script web-app URL (https://script.google.com/…/exec) and the key."); return; }
     const first = !syncOn();
     syncCfg = Object.assign(syncCfg, {url, key, role: $("#yRole").value});

@@ -155,3 +155,14 @@ body.printing #print{display:block;padding:20px;font-family:Georgia,serif;color:
 .install .btn{flex:none}
 button{touch-action:manipulation}
 input,select,textarea{font-size:16px}
+
+/* iPhone: stop sideways sway */
+html,body{overflow-x:hidden;max-width:100%;overscroll-behavior-x:none}
+body{position:relative;touch-action:pan-y pinch-zoom}
+#app,main,.card{max-width:100%;overflow-x:hidden}
+.weekstrip{touch-action:pan-x;overscroll-behavior-x:contain}
+input,select,textarea{max-width:100%;min-width:0}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-height:46px;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+.both{margin:4px 0}
+img{max-width:100%}

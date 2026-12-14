@@ -104,8 +104,10 @@ function renderWelcome(){
     <input type="text" id="wBaby" placeholder="e.g. Bean">
     <p></p>
     <button class="btn wide" id="wGo">Start 💗</button>
-    <p class="muted small">Partner already set it up? Open the pairing link they sent you instead.</p>
+    <p class="muted small">Partner already set it up? Open the pairing link they sent you, or paste it in the sync settings.</p>
+    <button class="btn sec wide" id="wPair">💞 I have a pairing link</button>
   </div>`;
+  $("#wPair").onclick = () => openSync();
   $("#wGo").onclick = () => {
     let edd = $("#wEdd").value;
     const lmp = $("#wLmp").value;
