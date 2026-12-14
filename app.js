@@ -748,7 +748,14 @@ function alertSheet(msg){ openSheet(`<p style="font-size:17px">${esc(msg)}</p><b
 let lastDay = todayNum();
 document.addEventListener("visibilitychange", () => { if(!document.hidden && todayNum() !== lastDay){ lastDay = todayNum(); render(); } });
 
-if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => {
+    document.addEventListener("visibilitychange", () => { if(!document.hidden) r.update().catch(()=>{}); });
+  }).catch(()=>{});
+  // when a new version takes over, reload once so the new screens appear
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if(reloaded) return; reloaded = true; location.reload(); });
+}
 // deep links from home-screen shortcuts, e.g. ?tab=diary&add=1
 (() => {
   const q = new URLSearchParams(location.search), t = q.get("tab");
