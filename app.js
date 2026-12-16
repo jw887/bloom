@@ -157,6 +157,19 @@ function detailCard(d){
     <p></p><div class="tip">💡 ${esc(d.tip)}</div>
   </div>`;
 }
+function breastCard(w, t){
+  if(typeof BREAST_PHASES === "undefined" || w < 0) return "";
+  const p = breastPhase(w);
+  const tip = p.tips[((t % p.tips.length) + p.tips.length) % p.tips.length];
+  return `<div class="card"><h2>🤱 Breast changes today</h2>
+    <div class="muted small">Week ${w} · ${esc(p.title)}</div>
+    <p style="margin:10px 0 4px"><b>How they may feel</b></p>
+    <ul class="facts">${p.feel.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>
+    <p class="muted small">${esc(p.why)}</p>
+    <div class="tip">💡 ${esc(tip)}</div>
+    <p class="muted small">Every body is different; no change at all is normal too. ${esc(BREAST_REDFLAGS)}</p>
+  </div>`;
+}
 function bindSeg(){
   view.querySelectorAll("[data-seg]").forEach(b => b.onclick = () => { segPick = b.dataset.seg; render(); });
 }
@@ -189,6 +202,7 @@ function renderToday(){
     ${sizeCard(d, `${babyName} this week`)}
     <div class="card"><h2>✨ This week's highlight</h2><div class="fact">${esc(fact)}</div></div>
     ${detailCard(d)}
+    ${breastCard(w, t)}
     <div class="card" id="dykTeaser" style="cursor:pointer"><h2>💡 Did you know?</h2><div class="fact">${esc(dailyFact()[2])}</div><p class="muted small">Tap for more facts →</p></div>
     ${installEvt ? `<div class="card install"><div style="flex:1"><b>📲 Install Bloom</b><div class="muted small">Add it to your home screen so it opens like an app, even offline.</div></div><button class="btn" id="inst">Install</button></div>` : ""}
     <div id="dueNow"></div>

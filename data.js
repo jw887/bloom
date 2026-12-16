@@ -305,5 +305,7 @@ const SOURCES = [
   ["MOH Malaysia CPG: Management of Diabetes in Pregnancy (2017)","https://mymahtas2.moh.gov.my/files/CPG%20Management%20of%20Diabetes%20in%20Pregnancy%20(1).pdf"],
   ["OGSM Maternal Immunisation Guidelines","https://www.ogsm.org.my/docs/MIG%20eBook-min.pdf"],
   ["MOH free Tdap for pregnant women, 28–32 weeks (The Star, 2025)","https://www.thestar.com.my/news/nation/2025/05/27/free-tdap-vaccination-offer-to-pregnant-women-at-28-32-weeks"],
-  ["Papageorghiou et al. INTERGROWTH-21st CRL standards (UOG 2014)","https://pmc.ncbi.nlm.nih.gov/articles/PMC4286014"]
+  ["Papageorghiou et al. INTERGROWTH-21st CRL standards (UOG 2014)","https://pmc.ncbi.nlm.nih.gov/articles/PMC4286014"],
+  ["NHS: Breast changes and breast pain in pregnancy","https://www.nhs.uk/pregnancy/related-conditions/common-symptoms/breast-pain/"],
+  ["ACOG: Breastfeeding your baby","https://www.acog.org/womens-health/faqs/breastfeeding-your-baby"]
 ];
